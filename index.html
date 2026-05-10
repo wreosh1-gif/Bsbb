@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowUp30 | Daily Discipline</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #a8a2ff;
+            --bg: #fdfbff;
+            --card: #ffffff;
+            --text: #4a4e69;
+            --accent: #ffb7c5;
+            --locked: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container { max-width: 500px; width: 100%; text-align: center; }
+
+        header { margin-bottom: 30px; }
+        h1 { color: var(--primary); font-size: 2.8rem; margin: 0; font-weight: 700; letter-spacing: -1px; }
+        
+        .progress-container {
+            background: #f0efff;
+            border-radius: 20px;
+            height: 14px;
+            width: 100%;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            height: 100%;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .day-box {
+            aspect-ratio: 1;
+            background: var(--card);
+            border: 2px solid #f0efff;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            font-size: 1.1rem;
+        }
+
+        .day-box.completed {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(168, 162, 255, 0.3);
+        }
+
+        .day-box.locked {
+            background: var(--locked);
+            color: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.6;
+            border-color: transparent;
+        }
+
+        .task-card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(168, 162, 255, 0.15);
+            margin-bottom: 30px;
+            display: none;
+            border: 1px solid #f0efff;
+            animation: popIn 0.5s cubic-bezier(0.26, 0.53, 0.74, 1.48);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            color: white;
+            border: none;
+            padding: 16px 35px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 20px rgba(255, 183, 197, 0.4);
+            margin-top: 20px;
+        }
+
+        .lock-msg { color: #ff5e78; font-size: 0.9rem; margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>GlowUp 30</h1>
+        <p>Your Daily Evolution • 7:00 AM New Task</p>
+    </header>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="taskCard" class="task-card">
+        <div id="dayLabel" style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem; font-weight: 800; color: var(--accent);">Day Content</div>
+        <div id="taskTitle" style="font-size: 1.6rem; font-weight: 700; color: var(--text); margin: 15px 0;"></div>
+        <p id="taskDesc" style="color: #7d8597; line-height: 1.6;"></p>
+        <button class="btn-check" id="mainBtn" onclick="completeDay()">COMPLETE TODAY ✨</button>
+        <div id="lockError" class="lock-msg" style="display:none;">🔒 Locked. Come back tomorrow at 7:00 AM!</div>
+    </div>
+
+    <div class="challenge-grid" id="grid"></div>
+</div>
+
+<script>
+    const directLink = "Https://www.profitablecpmratenetwork.com/yn4bce46f?key=2d84ca8f5e67c8cfdb9e1a3820f81921";
+    
+    const tasks = [
+        "Drink 2L Water", "No Sugar Today", "15 Min Morning Stretch", "Read 10 Pages", 
+        "Write 3 Goals", "No Caffeine after 2PM", "30 Min Walk", "Call a Loved One",
+        "Meditate for 5 Min", "Plan Tomorrow", "Try a New Fruit", "Cold Shower",
+        "Clean Your Desk", "No Social Media for 2h", "Skin Care Routine", "Wake up at 6AM",
+        "Eat a Green Salad", "Write 3 Gratitudes", "Compliment a Stranger", "Sleep for 8 Hours",
+        "Organize Your Photos", "Watch a Documentary", "Learn 5 New Words", "No Junk Food",
+        "Do 20 Pushups", "Listen to a Podcast", "Deep Breathing Exercise", "Unsubscribe Spam",
+        "Reflect on Your Month", "Celebrate Success!"
+    ];
+
+    let completedDays = JSON.parse(localStorage.getItem('completedDays')) || [];
+    let lastCompletionDate = localStorage.getItem('lastCompletionDate') || null;
+    let currentSelectedDay = -1;
+
+    function canOpenNextDay() {
+        if (completedDays.length === 0) return true;
+        const now = new Date();
+        const lastDate = new Date(lastCompletionDate);
+        const nextAllowedDate = new Date(lastDate);
+        nextAllowedDate.setDate(lastDate.getDate() + 1);
+        nextAllowedDate.setHours(7, 0, 0, 0);
+        return now >= nextAllowedDate;
+    }
+
+    function initGrid() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 30; i++) {
+            const box = document.createElement('div');
+            const isCompleted = completedDays.includes(i);
+            const isLocked = i > (completedDays.length + 1);
+            box.className = `day-box ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}`;
+            box.innerText = i;
+            box.onclick = () => {
+                if (isLocked) return;
+                showTask(i, (i === completedDays.length + 1 && !canOpenNextDay()));
+            };
+            grid.appendChild(box);
+        }
+        updateProgressBar();
+    }
+
+    function showTask(day, isWaitMode) {
+        currentSelectedDay = day;
+        document.getElementById('taskCard').style.display = 'block';
+        document.getElementById('dayLabel').innerText = `Challenge Day ${day}`;
+        document.getElementById('taskTitle').innerText = tasks[day-1];
+        
+        const btn = document.getElementById('mainBtn');
+        const error = document.getElementById('lockError');
+
+        if (isWaitMode) {
+            btn.style.display = 'none';
+            error.style.display = 'block';
+        } else if (completedDays.includes(day)) {
+            btn.style.display = 'none';
+            error.innerText = "You've crushed this goal already! 🌟";
+            error.style.display = 'block';
+            error.style.color = "var(--primary)";
+        } else {
+            btn.style.display = 'inline-block';
+            error.style.display = 'none';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function completeDay() {
+        // 1. تشغيل الاحتفالية فوراً
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#a8a2ff', '#ffb7c5', '#ffffff']
+        });
+
+        // 2. فتح رابط الربح في نافذة جديدة
+        window.open(directLink, '_blank');
+
+        // 3. حفظ البيانات وتحديث الواجهة
+        completedDays.push(currentSelectedDay);
+        lastCompletionDate = new Date().toISOString();
+        localStorage.setItem('completedDays', JSON.stringify(completedDays));
+        localStorage.setItem('lastCompletionDate', lastCompletionDate);
+        
+        setTimeout(() => {
+            document.getElementById('taskCard').style.display = 'none';
+            initGrid();
+        }, 800);
+    }
+
+    function updateProgressBar() {
+        const percent = (completedDays.length / 30) * 100;
+        document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    initGrid();
+</script>
+</body>
+</html>
